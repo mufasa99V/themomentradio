@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Moment Radio — Music for the Moment</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap');
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #1a1714;
+      --bg2: #211e19;
+      --bg3: #2a2520;
+      --bg4: #332e28;
+      --border: rgba(200,180,150,0.08);
+      --border-hover: rgba(200,180,150,0.18);
+      --text: #e8dfd2;
+      --text-soft: rgba(232,223,210,0.7);
+      --muted: #8a7e70;
+      --accent: #d4a574;
+      --accent2: #c49464;
+      --accent-glow: rgba(212,165,116,0.08);
+      --warm: #b8956a;
+      --grain-opacity: 0.035;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ── GRAIN OVERLAY ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: var(--grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 200px;
+    }
+
+    /* ── VIGNETTE ── */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 50%, rgba(10,8,6,0.4) 100%);
+    }
+
+    /* ── HEADER ── */
+    header {
+      padding: 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      min-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Photo collage grid behind header */
+    .photo-collage {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      gap: 3px;
+      opacity: 0.35;
+      filter: saturate(0) contrast(1.2) brightness(0.9);
+    }
+
+    .photo-collage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Dark overlay on collage */
+    .photo-collage-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        radial-gradient(ellipse at center, rgba(26,23,20,0.3) 0%, rgba(26,23,20,0.7) 70%),
+        linear-gradient(180deg, rgba(26,23,20,0.1) 0%, rgba(26,23,20,0.4) 60%, rgba(26,23,20,0.95) 100%);
+    }
+
+    .header-content {
+      position: relative;
+      z-index: 2;
+      padding: 2rem;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      top: -100px; left: 50%;
+      transform: translateX(-50%);
+      width: 800px; height: 400px;
+      background: radial-gradient(ellipse, rgba(212,165,116,0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .header-decor {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      margin-bottom: 1.5rem;
+      opacity: 0.25;
+    }
+
+    .header-decor svg {
+      width: 28px;
+      height: 28px;
+      fill: var(--accent);
+    }
+
+    .decor-line {
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    }
+
+    .site-label {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.8rem;
+      opacity: 0.8;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: clamp(3rem, 7vw, 5.5rem);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    h1 span {
+      color: var(--accent);
+      font-style: italic;
+    }
+
+    .tagline {
+      margin-top: 1.2rem;
+      font-size: 0.82rem;
+      font-weight: 300;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    /* ── WAVEFORM DIVIDER ── */
+    .wave-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 2rem 0;
+      opacity: 0.15;
+    }
+
+    .wave-divider .bar {
+      width: 2px;
+      background: var(--accent);
+      border-radius: 1px;
+    }
+
+    /* ── CATEGORIES ── */
+    .categories-wrapper {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .categories-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: url('photos/record-store.jpeg') center/cover no-repeat;
+      filter: saturate(0) brightness(0.15) contrast(1.2);
+      opacity: 0.4;
+    }
+
+    .categories-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(26,23,20,0.9) 0%, rgba(26,23,20,0.7) 50%, rgba(26,23,20,0.9) 100%);
+    }
+
+    .categories {
+      padding: 2.5rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .categories-label {
+      font-size: 0.58rem;
+      font-weight: 600;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1.2rem;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .cat-btn {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.2rem 1.1rem;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .cat-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      background: linear-gradient(135deg, rgba(212,165,116,0.04) 0%, transparent 60%);
+    }
+
+    .cat-btn:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+    }
+
+    .cat-btn:hover::before { opacity: 1; }
+
+    .cat-btn.active {
+      border-color: rgba(212,165,116,0.25);
+      background: var(--bg3);
+    }
+
+    .cat-btn.active::before { opacity: 1; }
+
+    .cat-btn .cat-bg-icon {
+      position: absolute;
+      right: -5px;
+      bottom: -8px;
+      font-size: 3.5rem;
+      opacity: 0.04;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .cat-btn:hover .cat-bg-icon,
+    .cat-btn.active .cat-bg-icon { opacity: 0.08; }
+
+    .cat-icon {
+      font-size: 1.3rem;
+      margin-bottom: 0.6rem;
+      display: block;
+    }
+
+    .cat-name {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      line-height: 1.35;
+    }
+
+    .cat-sub {
+      font-size: 0.58rem;
+      color: var(--muted);
+      margin-top: 0.3rem;
+      font-weight: 400;
+    }
+
+    /* ── ALBUMS SECTION ── */
+    .albums-section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem 2rem 5rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      margin-bottom: 2.5rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+
+    .section-header::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 0;
+      width: 80px;
+      height: 1px;
+      background: var(--accent);
+      opacity: 0.4;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.8rem;
+      font-weight: 400;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .section-title small {
+      display: block;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      opacity: 0.8;
+    }
+
+    .section-mood {
+      font-size: 0.75rem;
+      font-weight: 300;
+      color: var(--muted);
+      max-width: 300px;
+      text-align: right;
+      line-height: 1.6;
+      font-style: italic;
+    }
+
+    /* ── ALBUM GRID ── */
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.8rem;
+    }
+
+    .album-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: all 0.35s ease;
+      cursor: default;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .album-card:hover {
+      border-color: var(--border-hover);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(212,165,116,0.05);
+    }
+
+    .album-cover {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cover-art {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cover-photo {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background-size: cover;
+      background-position: center;
+      filter: saturate(0.5) brightness(0.7) contrast(1.1);
+      transition: all 0.6s ease;
+    }
+
+    .album-card:hover .cover-photo {
+      filter: saturate(0.65) brightness(0.75) contrast(1.1);
+      transform: scale(1.03);
+    }
+
+    /* Warm sepia tint overlay */
+    .cover-art .cover-tint {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: linear-gradient(135deg, rgba(30,22,15,0.4) 0%, rgba(60,40,20,0.2) 100%);
+      mix-blend-mode: multiply;
+    }
+
+    /* Bottom fade for text readability */
+    .cover-art::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(26,23,20,0.1) 0%, transparent 30%, rgba(26,23,20,0.6) 100%);
+      z-index: 3;
+    }
+
+    /* Film grain on photo */
+    .cover-art::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      opacity: 0.06;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 150px;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    /* Equalizer bars over photo */
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 3px;
+      height: 50%;
+      z-index: 5;
+      opacity: 0.35;
+      transition: opacity 0.3s ease;
+    }
+
+    .album-card:hover .eq-bars { opacity: 0.55; }
+
+    .eq-bar {
+      width: 3px;
+      border-radius: 2px;
+      transition: height 0.6s ease;
+    }
+
+    /* Turntable decoration */
+    .cover-turntable {
+      position: absolute;
+      right: 12px;
+      bottom: 8px;
+      z-index: 6;
+      opacity: 0.15;
+      transition: opacity 0.3s ease;
+    }
+
+    .album-card:hover .cover-turntable { opacity: 0.25; }
+
+    .cover-turntable svg {
+      width: 40px;
+      height: 40px;
+    }
+
+    .album-info {
+      padding: 1.3rem 1.5rem 1.5rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .album-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.7rem;
+    }
+
+    .album-year {
+      font-size: 0.6rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+      background: rgba(212,165,116,0.1);
+      padding: 0.2rem 0.55rem;
+      border-radius: 3px;
+    }
+
+    .album-genre {
+      font-size: 0.58rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      font-weight: 400;
+    }
+
+    .album-title {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 1.1rem;
+      font-weight: 400;
+      color: var(--text);
+      line-height: 1.25;
+      margin-bottom: 0.2rem;
+    }
+
+    .album-artist {
+      font-size: 0.7rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .album-desc {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      line-height: 1.7;
+      flex: 1;
+      font-weight: 300;
+    }
+
+    .album-footer {
+      margin-top: 1.1rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .album-source {
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 400;
+    }
+
+    .album-source span {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .listen-links {
+      display: flex;
+      gap: 0.4rem;
+      flex-shrink: 0;
+    }
+
+    .listen-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 4px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.55rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+    }
+
+    .listen-btn.spotify {
+      background: rgba(30,215,96,0.08);
+      color: #1ed760;
+      border-color: rgba(30,215,96,0.15);
+    }
+
+    .listen-btn.spotify:hover {
+      background: rgba(30,215,96,0.15);
+      border-color: rgba(30,215,96,0.35);
+    }
+
+    .listen-btn.youtube {
+      background: rgba(255,0,0,0.06);
+      color: #ff4444;
+      border-color: rgba(255,68,68,0.15);
+    }
+
+    .listen-btn.youtube:hover {
+      background: rgba(255,68,68,0.12);
+      border-color: rgba(255,68,68,0.35);
+    }
+
+    .listen-btn svg {
+      width: 10px;
+      height: 10px;
+      flex-shrink: 0;
+    }
+
+    /* ── TRANSITIONS ── */
+    .albums-section { animation: fadeUp 0.5s ease; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 3rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .footer-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: url('photos/daft-punk.jpeg') center/cover no-repeat;
+      filter: saturate(0) brightness(0.15) contrast(1.2);
+      opacity: 0.45;
+    }
+
+    .footer-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(26,23,20,0.95) 0%, rgba(26,23,20,0.7) 50%, rgba(26,23,20,0.95) 100%);
+    }
+
+    footer > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .footer-decor {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1.2rem;
+      margin-bottom: 1.2rem;
+      opacity: 0.15;
+    }
+
+    .footer-decor svg {
+      width: 20px;
+      height: 20px;
+      fill: var(--accent);
+    }
+
+    .footer-text {
+      font-size: 0.6rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 400;
+      line-height: 1.8;
+    }
+
+    .footer-text span { color: var(--accent); font-weight: 500; }
+
+    .footer-brand {
+      margin-top: 1rem;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 0.9rem;
+      color: rgba(232,223,210,0.15);
+      font-style: italic;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      header { min-height: 70vh; }
+      .photo-collage { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(5, 1fr); }
+      .photo-collage img:nth-child(n+10) { display: none; }
+      .section-header { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+      .section-mood { text-align: left; max-width: 100%; }
+      .cat-grid { grid-template-columns: repeat(2, 1fr); }
+      .album-grid { grid-template-columns: 1fr; }
+      .categories { padding: 2rem 1.5rem; }
+      .albums-section { padding: 1rem 1.5rem 4rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="photo-collage">
+      <img src="photos/kanye-studio.jpg" alt="">
+      <img src="photos/beatles-suits.jpeg" alt="">
+      <img src="photos/dj-set.jpeg" alt="">
+      <img src="photos/rhcp.jpeg" alt="">
+      <img src="photos/daft-punk.jpeg" alt="">
+      <img src="photos/mamas-papas.jpeg" alt="">
+      <img src="photos/band-leather.jpeg" alt="">
+      <img src="photos/record-store.jpeg" alt="">
+      <img src="photos/producer-portrait.jpeg" alt="">
+      <img src="photos/trio-masked.jpeg" alt="">
+      <img src="photos/beatles-casual.jpeg" alt="">
+      <img src="photos/band-wall.jpeg" alt="">
+      <img src="photos/producer-double.jpeg" alt="">
+      <img src="photos/beatles-guitars.jpeg" alt="">
+      <img src="photos/kanye-studio.jpg" alt="">
+    </div>
+    <div class="photo-collage-overlay"></div>
+    <div class="header-content">
+      <div class="header-decor">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.5"/><circle cx="12" cy="12" r="1.5"/></svg>
+        <span class="decor-line"></span>
+        <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" fill="none" stroke="currentColor" stroke-width="0.8"/><path d="M19 10v2a7 7 0 0 1-14 0v-2" fill="none" stroke="currentColor" stroke-width="0.8"/><line x1="12" y1="19" x2="12" y2="23" stroke="currentColor" stroke-width="0.8"/></svg>
+        <span class="decor-line"></span>
+        <svg viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6" fill="none" stroke="currentColor" stroke-width="0.8"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z" fill="none" stroke="currentColor" stroke-width="0.8"/></svg>
+      </div>
+      <p class="site-label">Music Curation</p>
+      <h1>The <span>Moment</span> Radio</h1>
+      <p class="tagline">Albums matched to moments — sourced from the edges of the canon</p>
+    </div>
+  </header>
+
+  <div class="wave-divider" id="waveDivider"></div>
+
+  <div class="categories-wrapper">
+    <div class="categories-bg"></div>
+    <nav class="categories">
+      <p class="categories-label">Choose your moment</p>
+      <div class="cat-grid" id="catGrid"></div>
+    </nav>
+  </div>
+
+  <div class="wave-divider" id="waveDivider2"></div>
+
+  <main class="albums-section" id="albumsSection"></main>
+
+  <footer>
+    <div class="footer-bg"></div>
+    <div class="footer-decor">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="0.6"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="0.6"/><circle cx="12" cy="12" r="1"/></svg>
+      <span class="decor-line"></span>
+      <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="0.6"/><line x1="8" y1="6" x2="16" y2="6" stroke="currentColor" stroke-width="0.6" opacity="0.5"/><line x1="8" y1="10" x2="16" y2="10" stroke="currentColor" stroke-width="0.6" opacity="0.5"/><line x1="8" y1="14" x2="13" y2="14" stroke="currentColor" stroke-width="0.6" opacity="0.5"/></svg>
+      <span class="decor-line"></span>
+      <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13" fill="none" stroke="currentColor" stroke-width="0.6"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="0.6"/><circle cx="18" cy="16" r="3" fill="none" stroke="currentColor" stroke-width="0.6"/></svg>
+    </div>
+    <p class="footer-text">
+      Picks drawn from <span>Aquarium Drunkard</span>, <span>Bandcamp Daily</span>,
+      <span>Pitchfork</span>, <span>The Wire</span> &amp; <span>Beats Per Minute</span>
+    </p>
+    <p class="footer-brand">The Moment Radio</p>
+  </footer>
+
+  <script>
+    // Generate waveform dividers
+    function generateWave(containerId) {
+      const container = document.getElementById(containerId);
+      const count = 80;
+      let html = '';
+      for (let i = 0; i < count; i++) {
+        const h = Math.sin(i * 0.15) * 8 + Math.random() * 6 + 3;
+        html += `<div class="bar" style="height:${h}px;"></div>`;
+      }
+      container.innerHTML = html;
+    }
+    generateWave('waveDivider');
+    generateWave('waveDivider2');
+
+    const data = {
+      categories: [
+        {
+          id: 'dinner',
+          icon: '🕯️',
+          name: 'Hosting Friends\nfor Dinner',
+          sub: 'Warm · Sophisticated',
+          bgIcon: '🍷',
+          mood: 'Background music that rewards attention without demanding it. Elegant enough for good conversation.',
+          albums: [
+            { title: 'Con Todo El Mundo', artist: 'Khruangbin', year: '2018', genre: 'Global Psych / Soul', desc: 'A Texas trio blending Thai funk, Lebanese pop, and soul. Instrumentals float without demanding attention but reward close listening. A dinner party staple among those who knew before everyone else.', source: 'Aquarium Drunkard', hue1: '#3d2d1a', hue2: '#5c4020', label: '#c8975a', img: 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=600&h=400&fit=crop' },
+            { title: 'Vontade de Rever Você', artist: 'Marcos Valle', year: '1981', genre: 'Brazilian MPB / Soft Funk', desc: 'Valle\'s forgotten early-80s record — warm synthesizers, bossa rhythms, genuinely intimate. Aquarium Drunkard has championed his catalog repeatedly. Perfect for a table with good wine.', source: 'Aquarium Drunkard', hue1: '#1a2d1a', hue2: '#204020', label: '#6ab04c', img: 'https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=600&h=400&fit=crop' },
+            { title: 'Land of No Junction', artist: 'Aoife Nessa Frances', year: '2020', genre: 'Folk / Dream Pop', desc: 'Sparse, elegant, unhurried. Her voice sits just above the room without filling it. Pitched somewhere between Sandy Denny and Grouper, but warmer than either.', source: 'Bandcamp Daily', hue1: '#1a1d2d', hue2: '#202540', label: '#7b8be0', img: 'https://images.unsplash.com/photo-1519682577862-22b62b24e493?w=600&h=400&fit=crop' },
+            { title: 'Stay in Love', artist: 'Minnie Riperton', year: '1977', genre: 'Soul / Funk / AOR', desc: 'Her final studio album, overlooked next to "Lovin\' You," but lush and sophisticated — grown-up soul that suits a candle-lit table better than most things in her catalog.', source: 'Music Press', hue1: '#2d1a1a', hue2: '#401e1e', label: '#e07b7b', img: 'https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=600&h=400&fit=crop' },
+            { title: 'Universal Beings', artist: 'Makaya McCraven', year: '2018', genre: 'Jazz / Beat Collage', desc: 'Improvised sessions with Shabaka Hutchings and Jeff Parker, cut and assembled into something cinematic. Intelligent without being austere. Pitchfork Best New Music.', source: 'Pitchfork', hue1: '#1a2a2d', hue2: '#1e3840', label: '#5accc8', img: 'https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?w=600&h=400&fit=crop' },
+            { title: 'Lala Belu', artist: 'Hailu Mergia', year: '2020', genre: 'Ethiopian Jazz / Accordion', desc: 'Ethio-jazz veteran playing solo accordion over old recordings. Deeply warm, slightly strange, wholly distinctive. Bandcamp Daily has featured him multiple times.', source: 'Bandcamp Daily', hue1: '#2d1f0a', hue2: '#40300f', label: '#e0a030', img: 'https://images.unsplash.com/photo-1507838153414-b4b713384a76?w=600&h=400&fit=crop' }
+          ]
+        },
+        {
+          id: 'drinking',
+          icon: '🥂',
+          name: 'Chill Drinks\nwith Friends',
+          sub: 'Groovy · Social',
+          bgIcon: '🎵',
+          mood: 'Music that moves without demanding you move. Keeps the energy alive, never takes over.',
+          albums: [
+            { title: 'Machine Dreams', artist: 'Little Dragon', year: '2009', genre: 'Electro-Soul / Nu-Disco', desc: 'Their debut is tighter and groovier than anything they made later. Yukimi Nagano\'s voice is half the personality in the room. Works at almost any volume.', source: 'Pitchfork', hue1: '#1a1a2d', hue2: '#202040', label: '#9a7be0', img: 'https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=600&h=400&fit=crop' },
+            { title: 'Cymande', artist: 'Cymande', year: '1972', genre: 'Funk / Reggae / Jazz Fusion', desc: 'London-based Caribbean collective who influenced everyone from The Fugees to Kendrick Lamar. Loose, hypnotic, deeply rhythmic. Somehow still underplayed in social settings.', source: 'The Wire', hue1: '#2d2010', hue2: '#3f2d15', label: '#c8975a', img: 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=600&h=400&fit=crop' },
+            { title: 'Mishaps Happening', artist: 'Quantic & His Octet', year: '2004', genre: 'Nu-Jazz / Broken Beat', desc: 'British producer Will Holland leading an actual big band through breaks and bossa. Has a built-in sociability — it moves without becoming club music.', source: 'Bandcamp Daily', hue1: '#1a2d20', hue2: '#1e4030', label: '#5ac880', img: 'https://images.unsplash.com/photo-1485579149621-3123dd979885?w=600&h=400&fit=crop' },
+            { title: 'Waltz of a Ghetto Fly', artist: 'Amp Fiddler', year: '2004', genre: 'Detroit Soul / Funk', desc: 'George Clinton collaborator making something between classic Motown, J Dilla, and Stevie Wonder. Chronically under-discussed. The Wire covered him and then music forgot him.', source: 'The Wire', hue1: '#2d1a10', hue2: '#401e10', label: '#e08040', img: 'https://images.unsplash.com/photo-1508854710579-5cecc3a9ff17?w=600&h=400&fit=crop' },
+            { title: 'Voyager', artist: 'Moonchild', year: '2017', genre: 'Neo-Soul / Jazz / Indie R&B', desc: 'Los Angeles trio with a sound that sits perfectly between a playlist and an actual album. Vocals blend into conversation, the groove stays consistent.', source: 'Beats Per Minute', hue1: '#2d2030', hue2: '#3a2840', label: '#c87be0', img: 'https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=600&h=400&fit=crop' },
+            { title: 'Geography', artist: 'Tom Misch', year: '2018', genre: 'Neo-Soul / Indie Funk', desc: 'South London multi-instrumentalist whose debut was a Bandcamp Daily darling. Guitar-led, warm, relaxed — gets everyone nodding without requiring their full attention.', source: 'Bandcamp Daily', hue1: '#0a2020', hue2: '#0f3030', label: '#40c8c8', img: 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=600&h=400&fit=crop' },
+            { title: 'Bar Mediterraneo', artist: 'Nu Genea', year: '2022', genre: 'Nu-Disco / Funk / Mediterranean Soul', desc: 'Neapolitan duo Massimo Di Lena and Lucio Aquilina channeling sun-soaked disco, boogie, and jazz-funk through their city\'s song traditions. The album\'s concept — a shared meeting place open to travelers — makes it effortlessly social. Groovy without trying too hard.', source: 'Bandcamp Daily', hue1: '#2d1a0a', hue2: '#40250f', label: '#e0a040', img: 'https://images.unsplash.com/photo-1504509546545-e000b4a62425?w=600&h=400&fit=crop' }
+          ]
+        },
+        {
+          id: 'latenight',
+          icon: '🌙',
+          name: 'Late Night\nIntimate Hours',
+          sub: '1am–4am · Small Group',
+          bgIcon: '🎶',
+          mood: 'Music that holds the room when conversation slows. The world outside has gone quiet.',
+          albums: [
+            { title: 'Dragging a Dead Deer Up a Hill', artist: 'Grouper', year: '2008', genre: 'Ambient Folk / Lo-Fi', desc: 'Liz Harris recording vocals and guitar through layers of tape hiss. Genuinely unlike anything else. Creates a specific intimacy — it sounds like a secret. The Wire\'s album of the decade.', source: 'The Wire', hue1: '#1a1a2d', hue2: '#202035', label: '#7b8be0', img: 'https://images.unsplash.com/photo-1506157786151-b8491531f063?w=600&h=400&fit=crop' },
+            { title: 'Starsailor', artist: 'Tim Buckley', year: '1970', genre: 'Avant-Folk / Free Jazz Vocal', desc: 'Buckley\'s most extreme record — his voice operating as a free instrument. Strange and absorbing in a way that fits late nights better than daylight. Niche even among Tim Buckley fans.', source: 'Music Press', hue1: '#1e1515', hue2: '#2d1f1f', label: '#c87070', img: 'https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=600&h=400&fit=crop' },
+            { title: 'World of Echo', artist: 'Arthur Russell', year: '1986', genre: 'Experimental / Minimalist Cello', desc: 'Solo cello, voice, and echo effects. One of the great cult records of the 20th century. Barely anyone played it at the time; now it circulates in exactly these late-night rooms.', source: 'Pitchfork', hue1: '#202020', hue2: '#2d2d2d', label: '#e0e0c0', img: 'https://images.unsplash.com/photo-1612225330812-01a9c6b355ec?w=600&h=400&fit=crop' },
+            { title: 'Maria Muldaur', artist: 'Maria Muldaur', year: '1973', genre: 'Country Soul / Folk', desc: '"Midnight at the Oasis" is the one everyone knows but the whole album maintains that 2am quality of a comfortable, unhurried conversation.', source: 'Aquarium Drunkard', hue1: '#1a200a', hue2: '#252e10', label: '#a0c840', img: 'https://images.unsplash.com/photo-1415201364774-f6f0bb35f28f?w=600&h=400&fit=crop' },
+            { title: 'Tender Buttons', artist: 'Broadcast', year: '2005', genre: 'Electronic / Psych Pop', desc: 'Trish Keenan and James Cargill stripped to minimal drum machines and voice. Unsettling and warm simultaneously. Better late at night than at any other time.', source: 'The Wire', hue1: '#1a2020', hue2: '#1e2d2d', label: '#5ac8c0', img: 'https://images.unsplash.com/photo-1524650359799-842906ca1c06?w=600&h=400&fit=crop' },
+            { title: 'Inner Song', artist: 'Kelly Lee Owens', year: '2020', genre: 'Electronic / Ambient / Techno', desc: 'Welsh artist whose second album opens with a Neil Young cover and ends in pulse techno. The middle section — ambient, yearning, sparse — is ideal for this setting.', source: 'Pitchfork', hue1: '#101a20', hue2: '#15252d', label: '#40a0c8', img: 'https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=600&h=400&fit=crop' },
+            { title: '+Bien', artist: 'Gustavo Cerati', year: '2001', genre: 'Ambient / Electronica', desc: 'Argentine rock icon\'s instrumental film soundtrack — mid-tempo electronic textures laced with acoustic guitar, built alongside Leo García and Leandro Fresco. Dreamy, cinematic, contemplative. A record that dissolves walls at 2am without anyone noticing.', source: 'Music Press', hue1: '#1a1520', hue2: '#25202d', label: '#a080c8', img: 'https://images.unsplash.com/photo-1511882150382-421056c89033?w=600&h=400&fit=crop' }
+          ]
+        },
+        {
+          id: 'sunday',
+          icon: '☕',
+          name: 'Sunday\nSlow Start',
+          sub: 'Mellow · Hangover-friendly',
+          bgIcon: '📻',
+          mood: 'No demands, no urgency. Music that sits beside you while the coffee brews and the day finds its pace.',
+          albums: [
+            { title: "Wit's End", artist: 'Cass McCombs', year: '2011', genre: 'Folk Rock / Psychedelic Country', desc: 'His most hushed and patient record. Pitchfork\'s 2011 underground favorite. Long, unhurried songs that don\'t ask anything of you.', source: 'Pitchfork', hue1: '#1e1a10', hue2: '#2d2515', label: '#c8a060', img: 'https://images.unsplash.com/photo-1445985543470-41fba5c3144a?w=600&h=400&fit=crop' },
+            { title: 'Colour Green', artist: 'Sibylle Baier', year: '2006', genre: 'Folk / Home Recording', desc: 'German actress who recorded these songs at home in the 1970s and never released them. Her son put them out decades later. Aquarium Drunkard called it one of the great discovered records.', source: 'Aquarium Drunkard', hue1: '#101a10', hue2: '#152015', label: '#70c870', img: 'https://images.unsplash.com/photo-1501612780327-45045538702b?w=600&h=400&fit=crop' },
+            { title: 'Apocalypse', artist: 'Bill Callahan', year: '2011', genre: 'Folk / Country / Art Rock', desc: 'Slow songs about landscape and mortality delivered with dry humor. Exactly the right pace for a slow coffee and a window view.', source: 'Pitchfork', hue1: '#1a1010', hue2: '#251515', label: '#c86060', img: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=600&h=400&fit=crop' },
+            { title: 'Pink Moon', artist: 'Nick Drake', year: '1972', genre: 'Folk', desc: 'Yes, it\'s not obscure — but it remains consistently underplayed in actual social settings. Recorded alone in a single night. 28 minutes. Does exactly one thing perfectly.', source: 'Music Press', hue1: '#101018', hue2: '#151520', label: '#8080c8', img: 'https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?w=600&h=400&fit=crop' },
+            { title: 'Veneer', artist: 'José González', year: '2003', genre: 'Indie Folk / Gothenburg Folk', desc: 'Swedish-Argentine guitarist whose debut of fingerpicked covers and originals remains delicate and unhurried. Rediscovered by Bandcamp audiences for exactly these mornings.', source: 'Bandcamp Daily', hue1: '#101a18', hue2: '#152520', label: '#50c0a0', img: 'https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?w=600&h=400&fit=crop' },
+            { title: 'Put Your Back N 2 It', artist: 'Perfume Genius', year: '2012', genre: 'Art Pop / Lo-Fi Folk', desc: 'Mike Hadreas\'s second record is his most fragile — barely-there piano and voice, confessional and gentle. Tiny Mix Tapes championed it heavily.', source: 'Tiny Mix Tapes', hue1: '#1a1015', hue2: '#251520', label: '#c870a0', img: 'https://images.unsplash.com/photo-1487180144351-b8472da7d491?w=600&h=400&fit=crop' }
+          ]
+        },
+        {
+          id: 'preparty',
+          icon: '✨',
+          name: 'Pre-Party\nGetting Ready',
+          sub: '7pm–9pm · Building Energy',
+          bgIcon: '🎧',
+          mood: 'The warmup before the warmup. Grooves that build momentum without needing the floor yet.',
+          albums: [
+            { title: 'Parcels', artist: 'Parcels', year: '2018', genre: 'Disco / Funk / Synth-Pop', desc: 'Brisbane five-piece signed to Because Music in Paris. Tightly produced disco-funk that feels like getting dressed. Daft Punk invited them to record together. Criminally underseen outside Europe.', source: 'Beats Per Minute', hue1: '#201a10', hue2: '#2d2515', label: '#e0c040', img: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=600&h=400&fit=crop' },
+            { title: "She's in Control", artist: 'Chromeo', year: '2004', genre: 'Electrofunk / Nu-Disco', desc: 'Their debut, before they got big. Lean, funny, French-Canadian electrofunk with a very particular 80s-referencing energy. Better for getting ready than their later over-produced work.', source: 'Music Press', hue1: '#1a0a20', hue2: '#25102d', label: '#c040e0', img: 'https://images.unsplash.com/photo-1563330232-57114bb0823c?w=600&h=400&fit=crop' },
+            { title: 'Causers of This', artist: 'Toro y Moi', year: '2010', genre: 'Chillwave / Lo-Fi Funk', desc: 'Chaz Bear\'s debut — still the best thing in the chillwave genre. Blurry, warm funk that starts relaxed and builds. BPM covered it as a defining record of its moment.', source: 'Beats Per Minute', hue1: '#101a20', hue2: '#15252d', label: '#40c0e0', img: 'https://images.unsplash.com/photo-1483412033650-1015ddeb83d1?w=600&h=400&fit=crop' },
+            { title: 'Late Night Feelings', artist: 'Mark Ronson', year: '2019', genre: 'Disco / Pop', desc: 'Often overlooked next to his production credits. The full album — with Camila Cabello, Alicia Keys, Lykke Li — builds energy consistently without tipping into anything too intense.', source: 'Music Press', hue1: '#20100a', hue2: '#2d150f', label: '#e06040', img: 'https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?w=600&h=400&fit=crop' },
+            { title: 'Jungle', artist: 'Jungle', year: '2014', genre: 'Soul / Funk / Neo-Disco', desc: 'London collective\'s debut. Dense, euphoric, anonymous — nobody knows who\'s in the band. Made for movement but in the "dancing in your kitchen" sense, not the club sense.', source: 'Pitchfork', hue1: '#1a1a10', hue2: '#252515', label: '#c0c040', img: 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=600&h=400&fit=crop' },
+            { title: 'Seeking Thrills', artist: 'Georgia', year: '2020', genre: 'Synth-Pop / Dance', desc: 'Georgia Barnes making post-punk-inflected club pop that sounds like getting ready in the best possible timeline. Beats Per Minute listed it among the decade\'s best dance albums.', source: 'Beats Per Minute', hue1: '#10101a', hue2: '#151525', label: '#6060e0', img: 'https://images.unsplash.com/photo-1504898770365-14faca6a7320?w=600&h=400&fit=crop' }
+          ]
+        },
+        {
+          id: 'solo',
+          icon: '🎧',
+          name: 'Solo Creative\nor Introspective',
+          sub: 'Deep Focus · Headphone Hours',
+          bgIcon: '🎹',
+          mood: 'Music that builds an interior space. Works as background or full immersion — your choice.',
+          albums: [
+            { title: 'The Disintegration Loops', artist: 'William Basinski', year: '2002', genre: 'Ambient / Tape Decay', desc: 'Basinski recorded old tape loops disintegrating in real time on September 11, 2001. Profound, slow, irreducibly melancholic. The Wire\'s canonical ambient document of the decade.', source: 'The Wire', hue1: '#151010', hue2: '#201515', label: '#c07070', img: 'https://images.unsplash.com/photo-1598653222000-6b7b7a552625?w=600&h=400&fit=crop' },
+            { title: 'Spaces', artist: 'Nils Frahm', year: '2013', genre: 'Neoclassical / Ambient Piano', desc: 'Live recordings from different venues, edited into a continuous set. More textured and human than his studio work. Works as background or full immersion depending on what you need.', source: 'Pitchfork', hue1: '#101015', hue2: '#15151f', label: '#8080d0', img: 'https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=600&h=400&fit=crop' },
+            { title: 'Nepenthe', artist: 'Julianna Barwick', year: '2013', genre: 'Ambient / Choral Loop', desc: 'Recorded in Iceland with a Sigur Rós collaborator. Voice layered into architecture. Pitchfork Best New Music. Creates a very specific interior space that opens around you.', source: 'Pitchfork', hue1: '#101520', hue2: '#15202d', label: '#50a0e0', img: 'https://images.unsplash.com/photo-1477233534935-f5e6fe7c1159?w=600&h=400&fit=crop' },
+            { title: 'Tomorrow Was the Golden Age', artist: 'Bing & Ruth', year: '2014', genre: 'Minimalist / Contemporary Classical', desc: 'David Moore leading a ten-piece ensemble through slow, patient minimalism. Bandcamp Daily has returned to it several times. Suits long writing sessions or quiet evenings.', source: 'Bandcamp Daily', hue1: '#101510', hue2: '#15201a', label: '#60c070', img: 'https://images.unsplash.com/photo-1513883049090-d0b7439799bf?w=600&h=400&fit=crop' },
+            { title: 'Have You in My Wilderness', artist: 'Julia Holter', year: '2015', genre: 'Art Pop / Chamber Pop', desc: 'Her most accessible record but still genuinely unusual — orchestral pop that moves through moods without announcing them. Aquarium Drunkard\'s album of the year, 2015.', source: 'Aquarium Drunkard', hue1: '#1a1015', hue2: '#251520', label: '#d070c0', img: 'https://images.unsplash.com/photo-1460667262436-cf19894f4774?w=600&h=400&fit=crop' },
+            { title: 'Everywhere at the End of Time — Stage 1', artist: 'The Caretaker', year: '2016', genre: 'Hauntological Ambient', desc: 'James Leyland Kirby\'s ballroom recordings, deliberately degraded to simulate memory loss. Begins beautifully; the full six-stage project goes somewhere much darker. Stage 1 alone is perfect.', source: 'The Wire', hue1: '#151010', hue2: '#1f1414', label: '#c09060', img: 'https://images.unsplash.com/photo-1461784121038-f088ca1e7714?w=600&h=400&fit=crop' },
+            { title: 'Digging a Tunnel', artist: 'Sir Was', year: '2017', genre: 'Indie-Pop / Electronic / Psych-Soul', desc: 'Joel Wästberg\'s self-produced bedroom project from Gothenburg — drums, keys, clarinet, sax layered into hazy, intimate lo-fi warmth. Feels like a late-night wander through your own thoughts. The kind of record nobody recommends but everyone who finds it keeps.', source: 'Bandcamp Daily', hue1: '#1a1510', hue2: '#252015', label: '#c0a060', img: 'https://images.unsplash.com/photo-1598387993281-cecf8b71a8f8?w=600&h=400&fit=crop' }
+          ]
+        }
+      ]
+    };
+
+    function spotifyUrl(artist, title) {
+      const q = encodeURIComponent(`${artist} ${title}`);
+      return `https://open.spotify.com/search/${q}`;
+    }
+
+    function youtubeUrl(artist, title) {
+      const q = encodeURIComponent(`${artist} ${title} full album`);
+      return `https://www.youtube.com/results?search_query=${q}`;
+    }
+
+    let active = 'dinner';
+
+    function renderCategories() {
+      const grid = document.getElementById('catGrid');
+      grid.innerHTML = data.categories.map(c => `
+        <button class="cat-btn ${c.id === active ? 'active' : ''}" data-id="${c.id}">
+          <span class="cat-bg-icon">${c.bgIcon || c.icon}</span>
+          <span class="cat-icon">${c.icon}</span>
+          <span class="cat-name">${c.name.replace('\n', '<br>')}</span>
+          <span class="cat-sub">${c.sub}</span>
+        </button>
+      `).join('');
+      grid.querySelectorAll('.cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          active = btn.dataset.id;
+          renderCategories();
+          renderAlbums();
+        });
+      });
+    }
+
+    function generateEqBars(label) {
+      const count = 24;
+      let bars = '';
+      for (let i = 0; i < count; i++) {
+        const h = Math.sin(i * 0.4) * 30 + Math.random() * 25 + 15;
+        const opacity = 0.4 + Math.random() * 0.4;
+        bars += `<div class="eq-bar" style="height:${h}%;background:${label};opacity:${opacity};"></div>`;
+      }
+      return bars;
+    }
+
+    function renderAlbums() {
+      const cat = data.categories.find(c => c.id === active);
+      const section = document.getElementById('albumsSection');
+      section.style.animation = 'none';
+      section.offsetHeight;
+      section.style.animation = '';
+
+      section.innerHTML = `
+        <div class="section-header">
+          <div class="section-title">
+            <small>${cat.icon} ${cat.sub}</small>
+            ${cat.name.replace('\n', ' ')}
+          </div>
+          <p class="section-mood">"${cat.mood}"</p>
+        </div>
+        <div class="album-grid">
+          ${cat.albums.map(a => `
+            <article class="album-card">
+              <div class="album-cover">
+                <div class="cover-art" style="background: linear-gradient(135deg, ${a.hue1} 0%, ${a.hue2} 60%, ${a.hue1} 100%);">
+                  <div class="cover-photo" style="background-image: url('${a.img}');"></div>
+                  <div class="cover-tint"></div>
+                  <div class="eq-bars">
+                    ${generateEqBars(a.label)}
+                  </div>
+                  <div class="cover-turntable">
+                    <svg viewBox="0 0 50 50" fill="${a.label}">
+                      <circle cx="25" cy="25" r="22" fill="none" stroke="currentColor" stroke-width="0.5" opacity="0.3"/>
+                      <circle cx="25" cy="25" r="15" fill="none" stroke="currentColor" stroke-width="0.3" opacity="0.2"/>
+                      <circle cx="25" cy="25" r="8" fill="none" stroke="currentColor" stroke-width="0.3" opacity="0.2"/>
+                      <circle cx="25" cy="25" r="2.5" fill="currentColor" opacity="0.4"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+              <div class="album-info">
+                <div class="album-meta">
+                  <span class="album-year">${a.year}</span>
+                  <span class="album-genre">${a.genre}</span>
+                </div>
+                <h2 class="album-title">${a.title}</h2>
+                <p class="album-artist">${a.artist}</p>
+                <p class="album-desc">${a.desc}</p>
+                <div class="album-footer">
+                  <p class="album-source">Via <span>${a.source}</span></p>
+                  <div class="listen-links">
+                    <a class="listen-btn spotify" href="${spotifyUrl(a.artist, a.title)}" target="_blank" rel="noopener">
+                      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+                      Spotify
+                    </a>
+                    <a class="listen-btn youtube" href="${youtubeUrl(a.artist, a.title)}" target="_blank" rel="noopener">
+                      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.495 6.205a3.007 3.007 0 0 0-2.088-2.088c-1.87-.501-9.396-.501-9.396-.501s-7.507-.01-9.396.501A3.007 3.007 0 0 0 .527 6.205a31.247 31.247 0 0 0-.522 5.805 31.247 31.247 0 0 0 .522 5.783 3.007 3.007 0 0 0 2.088 2.088c1.868.502 9.396.502 9.396.502s7.506 0 9.396-.502a3.007 3.007 0 0 0 2.088-2.088 31.247 31.247 0 0 0 .5-5.783 31.247 31.247 0 0 0-.5-5.805zM9.609 15.601V8.408l6.264 3.602z"/></svg>
+                      YouTube
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    renderCategories();
+    renderAlbums();
+  </script>
+</body>
+</html>
